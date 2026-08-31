@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Un pequeño hallazgo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --skin:#b9784f;
+    --skin-shadow:#a1633d;
+    --hair:#171316;
+    --hair-shine:#2c2529;
+    --top:#f2b134;
+    --top-shadow:#d99a20;
+    --pants:#2f3e6b;
+    --pants-shadow:#243257;
+    --shoe:#e8e8e8;
+    --sidewalk:#c9c3ba;
+    --sidewalk-line:#b3ada3;
+    --sky-top:#ffd9a0;
+    --sky-bottom:#ffb37a;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    height:100%;
+    overflow:hidden;
+    font-family:'Poppins',sans-serif;
+    background:#000;
+  }
+  .scene{
+    position:relative;
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+    background:linear-gradient(180deg,var(--sky-top) 0%, var(--sky-bottom) 60%, var(--sky-bottom) 100%);
+  }
+
+  /* ---------- Fondo ---------- */
+  .sun{
+    position:absolute; top:8%; right:12%;
+    width:90px; height:90px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff6d9, #ffe08a 60%, #ffd166 100%);
+    box-shadow:0 0 60px 20px rgba(255,214,102,0.45);
+  }
+  .cloud{
+    position:absolute;
+    background:#fff;
+    opacity:.85;
+    border-radius:50px;
+    filter: blur(0.3px);
+  }
+  .cloud::before, .cloud::after{
+    content:"";
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+  }
+  .cloud1{ width:110px; height:34px; top:14%; left:8%; animation: drift 40s linear infinite;}
+  .cloud1::before{ width:55px; height:55px; top:-26px; left:12px;}
+  .cloud1::after{ width:40px; height:40px; top:-18px; left:55px;}
+  .cloud2{ width:90px; height:28px; top:24%; left:60%; animation: drift 55s linear infinite reverse;}
+  .cloud2::before{ width:45px; height:45px; top:-20px; left:10px;}
+  .cloud2::after{ width:34px; height:34px; top:-14px; left:46px;}
+  @keyframes drift{ from{transform:translateX(0);} to{transform:translateX(-60px);} }
+
+  .building{
+    position:absolute;
+    bottom:22%;
+    background:#d98f66;
+    opacity:.55;
+  }
+  .b1{ width:12%; height:26%; left:2%;  background:#e0a377;}
+  .b2{ width:9%;  height:19%; left:16%; background:#d3895f;}
+  .b3{ width:14%; height:30%; left:78%; background:#e0a377;}
+  .b4{ width:8%;  height:16%; left:92%; background:#d3895f;}
+  .building .window{
+    position:absolute;
+    width:14%;
+    height:12%;
+    background:#fff3d6;
+    opacity:.7;
+  }
+
+  .sidewalk{
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:22%;
+    background:var(--sidewalk);
+    border-top:4px solid #a89f92;
+  }
+  .sidewalk .line{
+    position:absolute;
+    top:0; bottom:0;
+    width:3px;
+    background:var(--sidewalk-line);
+  }
+  .grass{
+    position:absolute;
+    bottom:22%; left:0; right:0;
+    height:3%;
+    background:#7fae5b;
+  }
+
+  /* ---------- Brillo / objeto ---------- */
+  .glow-wrap{
+    position:absolute;
+    bottom:23.5%;
+    left:63%;
+    width:46px;
+    height:46px;
+    opacity:0;
+    transition:opacity .6s ease;
+    z-index:5;
+  }
+  .glow-wrap.show{ opacity:1; }
+  .glow-halo{
+    position:absolute;
+    inset:-18px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,190,0.95) 0%, rgba(255,238,150,0.55) 40%, rgba(255,238,150,0) 75%);
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(0.85); opacity:.8;}
+    50%{ transform:scale(1.25); opacity:1;}
+  }
+  .gem{
+    position:absolute;
+    left:50%; top:50%;
+    width:20px; height:20px;
+    transform:translate(-50%,-50%) rotate(45deg);
+    background:linear-gradient(135deg,#fff6c9,#ffd447 55%, #f0a93a);
+    box-shadow:0 0 10px 2px rgba(255,220,120,.9);
+    animation: spin 2.4s linear infinite;
+  }
+  @keyframes spin{ from{transform:translate(-50%,-50%) rotate(45deg);} to{transform:translate(-50%,-50%) rotate(405deg);} }
+
+  .sparkle{
+    position:absolute;
+    width:6px; height:6px;
+    background:#fff8d6;
+    border-radius:50%;
+    opacity:0;
+  }
+  .glow-wrap.show .sparkle{ animation: sparkle-fly 1.6s ease-out infinite; }
+  .s1{ top:0; left:0; animation-delay:.1s !important;}
+  .s2{ top:0; right:0; animation-delay:.5s !important;}
+  .s3{ bottom:0; left:10%; animation-delay:.9s !important;}
+  @keyframes sparkle-fly{
+    0%{ opacity:0; transform:translateY(0) scale(0.4);}
+    30%{ opacity:1;}
+    100%{ opacity:0; transform:translateY(-26px) scale(1.1);}
+  }
+
+  /* ---------- Personaje ---------- */
+  .char-wrap{
+    position:absolute;
+    bottom:20.5%;
+    left:-14%;
+    width:150px;
+    height:230px;
+    transform:translateX(0);
+    z-index:10;
+  }
+  .char-wrap.walking{
+    animation: moveForward 3.1s cubic-bezier(.45,0,.55,1) forwards;
+  }
+  @keyframes moveForward{
+    from{ left:-14%; }
+    to{ left:56%; }
+  }
+
+  .woman{ width:100%; height:100%; overflow:visible; }
+
+  /* piezas con pivote correcto para animar */
+  #leftLeg, #rightLeg, #leftShin, #rightShin, #leftArm, #rightArm, #head, #torsoGroup, #hairFront, #hairBack{
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  #leftLeg{ transform-origin: 50% 3%; }
+  #rightLeg{ transform-origin: 50% 3%; }
+  #leftShin{ transform-origin: 50% 4%; }
+  #rightShin{ transform-origin: 50% 4%; }
+  #leftArm{ transform-origin: 50% 6%; }
+  #rightArm{ transform-origin: 50% 6%; }
+  #hairFront{ transform-origin: 50% 0%; }
+  #hairBack{ transform-origin: 50% 0%; }
+
+  .walking #leftLeg{ animation: thighL .62s ease-in-out infinite; }
+  .walking #rightLeg{ animation: thighR .62s ease-in-out infinite; }
+  .walking #leftShin{ animation: shinL .62s ease-in-out infinite; }
+  .walking #rightShin{ animation: shinR .62s ease-in-out infinite; }
+  .walking #leftArm{ animation: armL .62s ease-in-out infinite; }
+  .walking #rightArm{ animation: armR .62s ease-in-out infinite; }
+  .walking #bodyBob{ animation: bob .62s ease-in-out infinite; }
+  .walking #torsoGroup{ animation: swayTorso .62s ease-in-out infinite; }
+  .walking #hairFront{ animation: swayHair .62s ease-in-out infinite; }
+  .walking #hairBack{ animation: swayHair .62s ease-in-out infinite .04s; }
+
+  /* muslo: se mueve de atrás hacia adelante */
+  @keyframes thighL{ 0%{transform:rotate(-20deg);} 50%{transform:rotate(20deg);} 100%{transform:rotate(-20deg);} }
+  @keyframes thighR{ 0%{transform:rotate(20deg);} 50%{transform:rotate(-20deg);} 100%{transform:rotate(20deg);} }
+  /* pantorrilla: se dobla al momento de "levantar" el pie durante el swing */
+  @keyframes shinL{ 0%{transform:rotate(4deg);} 22%{transform:rotate(42deg);} 50%{transform:rotate(0deg);} 78%{transform:rotate(6deg);} 100%{transform:rotate(4deg);} }
+  @keyframes shinR{ 0%{transform:rotate(0deg);} 50%{transform:rotate(4deg);} 72%{transform:rotate(42deg);} 100%{transform:rotate(0deg);} }
+  @keyframes armL{ 0%,100%{transform:rotate(-18deg);} 50%{transform:rotate(18deg);} }
+  @keyframes armR{ 0%,100%{transform:rotate(18deg);} 50%{transform:rotate(-18deg);} }
+  @keyframes bob{ 0%,50%,100%{ transform:translateY(0);} 25%,75%{ transform:translateY(-4.5px);} }
+  @keyframes swayTorso{ 0%,100%{ transform:rotate(-1.6deg);} 50%{ transform:rotate(1.6deg);} }
+  @keyframes swayHair{ 0%,100%{ transform:rotate(-2.4deg);} 50%{ transform:rotate(2.4deg);} }
+
+  /* sorpresa */
+  .surprised #head{ animation: gasp .5s ease; }
+  @keyframes gasp{
+    0%{ transform:translateY(0) rotate(0);}
+    30%{ transform:translateY(-6px) rotate(-4deg);}
+    60%{ transform:translateY(0) rotate(2deg);}
+    100%{ transform:translateY(0) rotate(0);}
+  }
+  .surprised .pupil{ animation:none; }
+  .surprised .eye{ transform:scale(1.12); }
+
+  /* agacharse */
+  .bending #torsoGroup{
+    animation: bend .7s ease forwards;
+  }
+  @keyframes bend{
+    to{ transform: rotate(28deg) translate(-6px,4px); }
+  }
+  .bending #rightArm{
+    animation: reachDown .7s ease forwards;
+  }
+  @keyframes reachDown{
+    to{ transform: rotate(95deg); }
+  }
+  .standing #torsoGroup{
+    animation: standBack .6s ease forwards;
+  }
+  @keyframes standBack{
+    from{ transform: rotate(28deg) translate(-6px,4px); }
+    to{ transform: rotate(0) translate(0,0); }
+  }
+  .standing #rightArm{
+    animation: armBack .6s ease forwards;
+  }
+  @keyframes armBack{
+    from{ transform: rotate(95deg); }
+    to{ transform: rotate(10deg); }
+  }
+  .holding #handGem{ opacity:1; }
+
+  #handGem{
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+
+  /* ---------- Carta ---------- */
+  .letter-overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(30,20,10,0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    transition:background 1s ease;
+    z-index:50;
+  }
+  .letter-overlay.show{
+    background:rgba(30,20,10,0.35);
+    pointer-events:auto;
+  }
+  .letter{
+    position:relative;
+    width:min(88%, 480px);
+    background:#fff8e7;
+    border-radius:6px;
+    padding:34px 32px 30px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.35);
+    opacity:0;
+    transform:translateY(30px) scale(.92);
+    transition:opacity .8s ease, transform .8s ease;
+    background-image:
+      linear-gradient(#f1e4c3 1px, transparent 1px);
+    background-size: 100% 34px;
+  }
+  .letter-overlay.show .letter{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  .letter::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:10px;
+    background:linear-gradient(90deg,#f2b134,#e88a5c,#f2b134);
+    border-radius:6px 6px 0 0;
+  }
+  .letter p{
+    margin:0;
+    font-family:'Caveat', cursive;
+    font-size:29px;
+    line-height:34px;
+    color:#4a3a24;
+  }
+  .letter .signature{
+    display:block;
+    margin-top:14px;
+    text-align:right;
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:26px;
+    color:#c0793e;
+  }
+  .heart-deco{
+    position:absolute;
+    bottom:-16px;
+    right:-14px;
+    font-size:34px;
+    animation: heartbeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartbeat{
+    0%,100%{ transform:scale(1);}
+    50%{ transform:scale(1.15);}
+  }
+
+  .replay-btn{
+    position:absolute;
+    bottom:14px;
+    right:16px;
+    padding:9px 18px;
+    border:none;
+    border-radius:20px;
+    background:#fff;
+    color:#7a4a20;
+    font-family:'Poppins',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .5s ease;
+    box-shadow:0 4px 12px rgba(0,0,0,.2);
+  }
+  .replay-btn.show{ opacity:1; pointer-events:auto; }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+
+  <div class="building b1"></div>
+  <div class="building b2"></div>
+  <div class="building b3"></div>
+  <div class="building b4"></div>
+
+  <div class="grass"></div>
+  <div class="sidewalk">
+    <div class="line" style="left:12%"></div>
+    <div class="line" style="left:30%"></div>
+    <div class="line" style="left:48%"></div>
+    <div class="line" style="left:66%"></div>
+    <div class="line" style="left:84%"></div>
+  </div>
+
+  <!-- objeto brillante -->
+  <div class="glow-wrap" id="glow">
+    <div class="glow-halo"></div>
+    <div class="gem"></div>
+    <span class="sparkle s1"></span>
+    <span class="sparkle s2"></span>
+    <span class="sparkle s3"></span>
+  </div>
+
+  <!-- personaje -->
+  <div class="char-wrap" id="charWrap">
+    <svg class="woman" viewBox="0 0 150 220" xmlns="http://www.w3.org/2000/svg">
+      <g id="bodyBob">
+
+        <!-- pierna izquierda (muslo + pantorrilla con rodilla) -->
+        <g id="leftLeg">
+          <rect x="59" y="142" width="15" height="26" rx="7" fill="var(--pants)"/>
+          <g id="leftShin">
+            <rect x="59" y="166" width="15" height="24" rx="6" fill="var(--pants-shadow)"/>
+            <ellipse cx="66.5" cy="200" rx="12" ry="7" fill="var(--shoe)"/>
+          </g>
+        </g>
+        <!-- pierna derecha (muslo + pantorrilla con rodilla) -->
+        <g id="rightLeg">
+          <rect x="78" y="142" width="15" height="26" rx="7" fill="var(--pants-shadow)"/>
+          <g id="rightShin">
+            <rect x="78" y="166" width="15" height="24" rx="6" fill="var(--pants)"/>
+            <ellipse cx="85.5" cy="200" rx="12" ry="7" fill="#d8d8d8"/>
+          </g>
+        </g>
+
+        <!-- torso -->
+        <g id="torsoGroup">
+          <!-- cabello largo, capa trasera (detrás del cuerpo) -->
+          <g id="hairBack">
+            <path d="M48 30
+                     Q40 55 44 85
+                     Q47 108 52 118
+                     Q57 110 55 92
+                     Q60 70 56 45 Z" fill="var(--hair)"/>
+            <path d="M102 30
+                     Q110 55 106 85
+                     Q103 108 98 118
+                     Q93 110 95 92
+                     Q90 70 94 45 Z" fill="var(--hair)"/>
+            <path d="M50 32 Q44 58 47 82" stroke="var(--hair-shine)" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+            <path d="M100 32 Q106 58 103 82" stroke="var(--hair-shine)" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+          </g>
+
+          <!-- brazo izquierdo -->
+          <g id="leftArm">
+            <rect x="46" y="83" width="13" height="46" rx="6.5" fill="var(--skin)"/>
+            <circle cx="52.5" cy="129" r="7" fill="var(--skin)"/>
+          </g>
+
+          <!-- cuerpo (silueta con cintura marcada, más curvo/maduro) -->
+          <path d="M55 79 Q75 67 95 79 L97 108 Q100 128 93 142 Q75 150 57 142 Q50 128 53 108 Z" fill="var(--top)"/>
+          <path d="M55 79 Q75 67 95 79 L96 93 Q75 86 54 93 Z" fill="var(--top-shadow)"/>
+
+          <!-- brazo derecho -->
+          <g id="rightArm">
+            <rect x="91" y="83" width="13" height="46" rx="6.5" fill="var(--skin)"/>
+            <g id="handGem">
+              <circle cx="97.5" cy="131" r="9" fill="#ffd447" stroke="#f0a93a" stroke-width="2"/>
+            </g>
+            <circle cx="97.5" cy="129" r="7" fill="var(--skin)"/>
+          </g>
+
+          <!-- cuello -->
+          <rect x="68" y="62" width="14" height="16" fill="var(--skin-shadow)"/>
+
+          <!-- cabeza -->
+          <g id="head">
+            <circle cx="75" cy="45" r="30" fill="var(--skin)"/>
+
+            <!-- orejas -->
+            <circle cx="46" cy="47" r="5" fill="var(--skin)"/>
+            <circle cx="104" cy="47" r="5" fill="var(--skin)"/>
+
+            <!-- cejas -->
+            <path d="M57 36 Q64 32 71 35" stroke="#1a1a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M79 35 Q86 32 93 36" stroke="#1a1a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+
+            <!-- ojos grandes -->
+            <g class="eye">
+              <ellipse cx="64" cy="46" rx="9.5" ry="11" fill="#fff"/>
+              <circle class="pupil" cx="65" cy="48" r="6" fill="#241a12"/>
+              <circle cx="67" cy="45" r="2" fill="#fff"/>
+            </g>
+            <g class="eye">
+              <ellipse cx="86" cy="46" rx="9.5" ry="11" fill="#fff"/>
+              <circle class="pupil" cx="87" cy="48" r="6" fill="#241a12"/>
+              <circle cx="89" cy="45" r="2" fill="#fff"/>
+            </g>
+
+            <!-- pestañas -->
+            <path d="M55 40 L51 37" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M95 40 L99 37" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"/>
+
+            <!-- rubor -->
+            <ellipse cx="58" cy="58" rx="5" ry="3" fill="#e8926f" opacity=".55"/>
+            <ellipse cx="92" cy="58" rx="5" ry="3" fill="#e8926f" opacity=".55"/>
+
+            <!-- nariz y boca -->
+            <path d="M75 50 Q77 55 75 57" stroke="var(--skin-shadow)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M67 62 Q75 67 83 62" stroke="#7a3d2c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- cabello largo, capa frontal: raíz + fleco de lado + mechones en capas -->
+          <g id="hairFront">
+            <!-- copete / raíz -->
+            <path d="M43 40
+                     C39 14 58 2 75 2
+                     C93 2 113 15 108 42
+                     C104 26 92 16 84 18
+                     C78 10 66 10 60 18
+                     C51 18 43 26 43 40 Z" fill="var(--hair)"/>
+            <!-- fleco barrido de lado -->
+            <path d="M46 32 C50 20 62 13 72 14 C62 18 55 26 54 38 C50 36 47 34 46 32 Z" fill="var(--hair-shine)"/>
+
+            <!-- mechón largo lado izquierdo (cae al frente, en capas) -->
+            <path d="M45 36
+                     Q38 55 41 78
+                     Q43 96 40 108
+                     Q46 104 49 92
+                     L52 70
+                     Q54 50 50 36 Z" fill="var(--hair)"/>
+            <path d="M40 96 Q37 103 41 110 Q45 105 46 98 Z" fill="var(--hair)"/>
+            <path d="M47 40 Q42 58 44 76" stroke="var(--hair-shine)" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+
+            <!-- mechón largo lado derecho -->
+            <path d="M105 36
+                     Q112 55 109 78
+                     Q107 96 110 108
+                     Q104 104 101 92
+                     L98 70
+                     Q96 50 100 36 Z" fill="var(--hair)"/>
+            <path d="M110 96 Q113 103 109 110 Q105 105 104 98 Z" fill="var(--hair)"/>
+            <path d="M103 40 Q108 58 106 76" stroke="var(--hair-shine)" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- carta -->
+  <div class="letter-overlay" id="letterOverlay">
+    <div class="letter">
+      <p>Si algún día te sientes mal, recuerda que te quiero mucho y puedes contar conmigo.
+      Probablemente no resuelva tu problema, pero siempre estaré para ti&hellip;</p>
+      <span class="signature">Con cariño, tu Caballerito ❤️</span>
+      <span class="heart-deco">💌</span>
+    </div>
+  </div>
+
+  <button class="replay-btn" id="replayBtn">↻ Repetir</button>
+</div>
+
+<script>
+  const charWrap = document.getElementById('charWrap');
+  const glow = document.getElementById('glow');
+  const letterOverlay = document.getElementById('letterOverlay');
+  const replayBtn = document.getElementById('replayBtn');
+  const scene = document.getElementById('scene');
+
+  function playAnimation(){
+    // reset
+    charWrap.classList.remove('walking','surprised','bending','standing','holding');
+    letterOverlay.classList.remove('show');
+    replayBtn.classList.remove('show');
+    glow.classList.remove('show');
+    // forzar reflow para reiniciar animación CSS
+    void charWrap.offsetWidth;
+
+    // 1. caminar
+    charWrap.classList.add('walking');
+
+    // el brillo aparece a mitad de camino
+    setTimeout(()=> glow.classList.add('show'), 1400);
+
+    // 2. se detiene y se sorprende
+    setTimeout(()=>{
+      charWrap.classList.remove('walking');
+      charWrap.classList.add('surprised');
+    }, 3100);
+
+    // 3. se agacha a recoger
+    setTimeout(()=>{
+      charWrap.classList.remove('surprised');
+      charWrap.classList.add('bending');
+    }, 3600);
+
+    // 4. recoge el objeto (el brillo desaparece del piso)
+    setTimeout(()=>{
+      glow.classList.remove('show');
+    }, 4250);
+
+    // 5. se levanta con el objeto en la mano
+    setTimeout(()=>{
+      charWrap.classList.remove('bending');
+      charWrap.classList.add('standing','holding');
+    }, 4350);
+
+    // 6. aparece la carta
+    setTimeout(()=>{
+      letterOverlay.classList.add('show');
+    }, 5100);
+
+    // 7. botón de repetir
+    setTimeout(()=>{
+      replayBtn.classList.add('show');
+    }, 5900);
+  }
+
+  replayBtn.addEventListener('click', playAnimation);
+
+  window.addEventListener('load', ()=>{
+    setTimeout(playAnimation, 300);
+  });
+</script>
+</body>
+</html>
