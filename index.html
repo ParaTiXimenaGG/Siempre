@@ -112,10 +112,12 @@
     width:46px;
     height:46px;
     opacity:0;
+    pointer-events:none;
     transition:opacity .6s ease;
     z-index:5;
   }
   .glow-wrap.show{ opacity:1; }
+  .glow-wrap.clickable{ cursor:pointer; }
   .glow-halo{
     position:absolute;
     inset:-18px;
@@ -155,6 +157,54 @@
     100%{ opacity:0; transform:translateY(-26px) scale(1.1);}
   }
 
+  /* zona de toque más grande e invisible, para que sea fácil de tocar en el celular */
+  .glow-hit{
+    position:absolute;
+    inset:-18px;
+    border-radius:50%;
+    pointer-events:none;
+  }
+  .glow-wrap.clickable .glow-hit{
+    pointer-events:auto;
+  }
+
+  /* burbujita que invita a tocar el brillo */
+  .hint-bubble{
+    position:absolute;
+    bottom:125%;
+    left:50%;
+    transform:translateX(-50%) translateY(6px);
+    background:#fff;
+    color:#7a4a20;
+    font-family:'Poppins',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    padding:6px 13px;
+    border-radius:14px;
+    white-space:nowrap;
+    box-shadow:0 4px 12px rgba(0,0,0,.22);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .hint-bubble::after{
+    content:"";
+    position:absolute;
+    top:100%;
+    left:50%;
+    transform:translateX(-50%);
+    border:6px solid transparent;
+    border-top-color:#fff;
+  }
+  .glow-wrap.clickable .hint-bubble{
+    opacity:1;
+    animation: hintBounce 1.3s ease-in-out infinite;
+  }
+  @keyframes hintBounce{
+    0%,100%{ transform:translateX(-50%) translateY(0);}
+    50%{ transform:translateX(-50%) translateY(-6px);}
+  }
+
   /* ---------- Personaje ---------- */
   .char-wrap{
     position:absolute;
@@ -166,7 +216,7 @@
     z-index:10;
   }
   .char-wrap.walking{
-    animation: moveForward 3.1s cubic-bezier(.45,0,.55,1) forwards;
+    animation: moveForward 5.8s cubic-bezier(.45,0,.55,1) forwards;
   }
   @keyframes moveForward{
     from{ left:-14%; }
@@ -189,16 +239,16 @@
   #hairFront{ transform-origin: 50% 0%; }
   #hairBack{ transform-origin: 50% 0%; }
 
-  .walking #leftLeg{ animation: thighL .62s ease-in-out infinite; }
-  .walking #rightLeg{ animation: thighR .62s ease-in-out infinite; }
-  .walking #leftShin{ animation: shinL .62s ease-in-out infinite; }
-  .walking #rightShin{ animation: shinR .62s ease-in-out infinite; }
-  .walking #leftArm{ animation: armL .62s ease-in-out infinite; }
-  .walking #rightArm{ animation: armR .62s ease-in-out infinite; }
-  .walking #bodyBob{ animation: bob .62s ease-in-out infinite; }
-  .walking #torsoGroup{ animation: swayTorso .62s ease-in-out infinite; }
-  .walking #hairFront{ animation: swayHair .62s ease-in-out infinite; }
-  .walking #hairBack{ animation: swayHair .62s ease-in-out infinite .04s; }
+  .walking #leftLeg{ animation: thighL .95s ease-in-out infinite; }
+  .walking #rightLeg{ animation: thighR .95s ease-in-out infinite; }
+  .walking #leftShin{ animation: shinL .95s ease-in-out infinite; }
+  .walking #rightShin{ animation: shinR .95s ease-in-out infinite; }
+  .walking #leftArm{ animation: armL .95s ease-in-out infinite; }
+  .walking #rightArm{ animation: armR .95s ease-in-out infinite; }
+  .walking #bodyBob{ animation: bob .95s ease-in-out infinite; }
+  .walking #torsoGroup{ animation: swayTorso .95s ease-in-out infinite; }
+  .walking #hairFront{ animation: swayHair .95s ease-in-out infinite; }
+  .walking #hairBack{ animation: swayHair .95s ease-in-out infinite .06s; }
 
   /* muslo: se mueve de atrás hacia adelante */
   @keyframes thighL{ 0%{transform:rotate(-20deg);} 50%{transform:rotate(20deg);} 100%{transform:rotate(-20deg);} }
@@ -377,6 +427,8 @@
     <span class="sparkle s1"></span>
     <span class="sparkle s2"></span>
     <span class="sparkle s3"></span>
+    <div class="glow-hit" id="glowHit"></div>
+    <div class="hint-bubble">👉 ¡Recógelo!</div>
   </div>
 
   <!-- personaje -->
@@ -533,61 +585,73 @@
   const glow = document.getElementById('glow');
   const letterOverlay = document.getElementById('letterOverlay');
   const replayBtn = document.getElementById('replayBtn');
-  const scene = document.getElementById('scene');
 
-  function playAnimation(){
-    // reset
+  const WALK_MS = 5800; // debe coincidir con la duración de "moveForward" en CSS
+
+  function resetScene(){
     charWrap.classList.remove('walking','surprised','bending','standing','holding');
     letterOverlay.classList.remove('show');
     replayBtn.classList.remove('show');
-    glow.classList.remove('show');
-    // forzar reflow para reiniciar animación CSS
+    glow.classList.remove('show','clickable');
+    // forzar reflow para poder reiniciar animaciones CSS
     void charWrap.offsetWidth;
+  }
 
-    // 1. caminar
+  function startWalk(){
+    resetScene();
     charWrap.classList.add('walking');
 
-    // el brillo aparece a mitad de camino
-    setTimeout(()=> glow.classList.add('show'), 1400);
+    // el brillo aparece a mitad de camino, todavía no es tocable
+    setTimeout(()=> glow.classList.add('show'), WALK_MS * 0.45);
+  }
 
-    // 2. se detiene y se sorprende
-    setTimeout(()=>{
+  // cuando termina de caminar, se sorprende y el brillo se vuelve tocable
+  charWrap.addEventListener('animationend', (e)=>{
+    if(e.animationName === 'moveForward'){
       charWrap.classList.remove('walking');
       charWrap.classList.add('surprised');
-    }, 3100);
 
-    // 3. se agacha a recoger
-    setTimeout(()=>{
-      charWrap.classList.remove('surprised');
-      charWrap.classList.add('bending');
-    }, 3600);
+      setTimeout(()=>{
+        glow.classList.add('clickable');
+      }, 450);
+    }
+  });
 
-    // 4. recoge el objeto (el brillo desaparece del piso)
+  // recoger el brillo: solo ocurre cuando el usuario hace clic/toca
+  function pickUp(){
+    if(!glow.classList.contains('clickable')) return;
+
+    glow.classList.remove('clickable');
+    charWrap.classList.remove('surprised');
+    charWrap.classList.add('bending');
+
+    // el brillo desaparece de la mano al momento de agarrarlo
     setTimeout(()=>{
       glow.classList.remove('show');
-    }, 4250);
+    }, 550);
 
-    // 5. se levanta con el objeto en la mano
+    // se levanta con el objeto en la mano
     setTimeout(()=>{
       charWrap.classList.remove('bending');
       charWrap.classList.add('standing','holding');
-    }, 4350);
+    }, 750);
 
-    // 6. aparece la carta
+    // aparece la carta
     setTimeout(()=>{
       letterOverlay.classList.add('show');
-    }, 5100);
+    }, 1450);
 
-    // 7. botón de repetir
+    // botón de repetir
     setTimeout(()=>{
       replayBtn.classList.add('show');
-    }, 5900);
+    }, 2250);
   }
 
-  replayBtn.addEventListener('click', playAnimation);
+  glow.addEventListener('click', pickUp);
+  replayBtn.addEventListener('click', startWalk);
 
   window.addEventListener('load', ()=>{
-    setTimeout(playAnimation, 300);
+    setTimeout(startWalk, 300);
   });
 </script>
 </body>
